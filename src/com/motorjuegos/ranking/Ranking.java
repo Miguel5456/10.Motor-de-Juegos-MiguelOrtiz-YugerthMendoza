@@ -8,23 +8,15 @@ import java.util.List;
 
 public class Ranking {
 
-    // ==========================================
-    // INSTANCIA ÚNICA
-    // ==========================================
+
 
     private static Ranking instancia;
 
-    // ==========================================
-    // ATRIBUTOS
-    // ==========================================
 
     private String nombre;
 
     private List<EntradaRanking> entradas;
 
-    // ==========================================
-    // CONSTRUCTOR PRIVADO
-    // ==========================================
 
     private Ranking(String nombre) {
 

@@ -1,3 +1,4 @@
+
 package com.motorjuegos.jugador;
 
 public class Perfil {
@@ -5,39 +6,44 @@ public class Perfil {
     private String nombre;
     private String avatar;
     private String descripcion;
+    private String marco;
+    private String fondo;
 
     public Perfil() {
-
         this.nombre = "Sin configurar";
         this.avatar = "default.png";
         this.descripcion = "";
+        this.marco = "marco_default";
+        this.fondo = "fondo_default";
     }
-
-    // =========================
-    // MÉTODOS
-    // =========================
 
     public void actualizar(
             String nombre,
             String avatar,
-            String descripcion) {
-
+            String descripcion
+    ) {
         this.nombre = nombre;
         this.avatar = avatar;
         this.descripcion = descripcion;
     }
 
-    public void mostrar() {
+    public void actualizarCosmeticos(
+            String avatar,
+            String marco,
+            String fondo
+    ) {
+        this.avatar = avatar;
+        this.marco = marco;
+        this.fondo = fondo;
+    }
 
-        System.out.println("\n=== PERFIL ===");
+    public void mostrar() {
         System.out.println("Nombre: " + nombre);
         System.out.println("Avatar: " + avatar);
         System.out.println("Descripción: " + descripcion);
+        System.out.println("Marco: " + marco);
+        System.out.println("Fondo: " + fondo);
     }
-
-    // =========================
-    // GETTERS
-    // =========================
 
     public String getNombre() {
         return nombre;
@@ -51,9 +57,13 @@ public class Perfil {
         return descripcion;
     }
 
-    // =========================
-    // SETTERS
-    // =========================
+    public String getMarco() {
+        return marco;
+    }
+
+    public String getFondo() {
+        return fondo;
+    }
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
@@ -65,5 +75,13 @@ public class Perfil {
 
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
+    }
+
+    public void setMarco(String marco) {
+        this.marco = marco;
+    }
+
+    public void setFondo(String fondo) {
+        this.fondo = fondo;
     }
 }

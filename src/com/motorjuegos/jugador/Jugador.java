@@ -24,6 +24,21 @@ public class Jugador {
         this.perfil = new Perfil();
         this.recompensas = new ArrayList<>();
     }
+
+    public Jugador(
+            Long id,
+            String nombreUsuario,
+            String correo,
+            Perfil perfil,
+            Estadisticas estadisticas) {
+
+        this.id = id;
+        this.nombreUsuario = nombreUsuario;
+        this.correo = correo;
+        this.perfil = perfil;
+        this.estadisticas = estadisticas;
+        this.recompensas = new ArrayList<>();
+    }
     // =========================
     // MÉTODOS
     // =========================

@@ -17,3 +17,4 @@ public class FabricaJuegoCasual implements FabricaJuego {
         return new RecompensaCasual(cantidad);
     }
 }
+

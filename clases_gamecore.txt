@@ -1,0 +1,123 @@
+﻿src\com\motorjuegos\Main.java -> public class Main {
+src\com\motorjuegos\MotorJuego.java -> public class MotorJuego {
+src\com\motorjuegos\chat\CanalChat.java -> public class CanalChat implements CanalEnvio {
+src\com\motorjuegos\chat\CanalConsola.java -> public class CanalConsola implements CanalEnvio {
+src\com\motorjuegos\chat\CanalEnvio.java -> public interface CanalEnvio {
+src\com\motorjuegos\chat\Mensaje.java -> public abstract class Mensaje {
+src\com\motorjuegos\chat\MensajeChat.java -> public class MensajeChat extends Mensaje {
+src\com\motorjuegos\chat\MensajeSistema.java -> public class MensajeSistema extends Mensaje {
+src\com\motorjuegos\comunidad\ComponenteComunidad.java -> public interface ComponenteComunidad {
+src\com\motorjuegos\comunidad\Comunidad.java -> public class Comunidad implements Prototype {
+src\com\motorjuegos\comunidad\GrupoComunidad.java -> public class GrupoComunidad implements ComponenteComunidad {
+src\com\motorjuegos\comunidad\JugadorComunidad.java -> public class JugadorComunidad implements ComponenteComunidad {
+src\com\motorjuegos\comunidad\Prototype.java -> public interface Prototype {
+src\com\motorjuegos\economia\AdaptadorPago.java -> public class AdaptadorPago implements ProcesadorPago {
+src\com\motorjuegos\economia\Articulo.java -> public class Articulo {
+src\com\motorjuegos\economia\MovimientoEconomico.java -> public class MovimientoEconomico {
+src\com\motorjuegos\economia\PasarelaPagoExterna.java -> public class PasarelaPagoExterna {
+src\com\motorjuegos\economia\ProcesadorPago.java -> public interface ProcesadorPago {
+src\com\motorjuegos\economia\ServicioEconomia.java -> public class ServicioEconomia {
+src\com\motorjuegos\economia\ServicioHistorialEconomico.java -> public class ServicioHistorialEconomico {
+src\com\motorjuegos\economia\ServicioHistorialEconomico.java -> public record MovimientoHistorial(
+src\com\motorjuegos\economia\ServicioHistorialEconomico.java -> public record ResumenEconomico(
+src\com\motorjuegos\economia\ServicioInventario.java -> public class ServicioInventario {
+src\com\motorjuegos\economia\ServicioMercado.java -> public class ServicioMercado {
+src\com\motorjuegos\economia\ServicioMercado.java -> public record PublicacionMercado(
+src\com\motorjuegos\economia\ServicioRegalos.java -> public class ServicioRegalos {
+src\com\motorjuegos\economia\ServicioTienda.java -> public class ServicioTienda {
+src\com\motorjuegos\economia\ServicioTransferencias.java -> public class ServicioTransferencias {
+src\com\motorjuegos\fabrica\FabricaJuego.java -> public interface FabricaJuego {
+src\com\motorjuegos\fabrica\FabricaJuegoCasual.java -> public class FabricaJuegoCasual implements FabricaJuego {
+src\com\motorjuegos\fabrica\FabricaJuegoCompetitiva.java -> public class FabricaJuegoCompetitiva implements FabricaJuego {
+src\com\motorjuegos\facade\MotorJuegoFacade.java -> public class MotorJuegoFacade {
+src\com\motorjuegos\flyweight\Personaje.java -> public class Personaje {
+src\com\motorjuegos\flyweight\PersonajeFactory.java -> public class PersonajeFactory {
+src\com\motorjuegos\flyweight\TipoPersonaje.java -> public class TipoPersonaje {
+src\com\motorjuegos\jugador\Estadisticas.java -> public class Estadisticas {
+src\com\motorjuegos\jugador\Jugador.java -> public class Jugador {
+src\com\motorjuegos\jugador\Perfil.java -> public class Perfil {
+src\com\motorjuegos\minijuegos\tresenraya\FabricaMotorTresEnRaya.java -> public class FabricaMotorTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\MotorTresEnRaya.java -> public class MotorTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\ResultadoTresEnRaya.java -> public class ResultadoTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\SimboloTresEnRaya.java -> public enum SimboloTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\TableroTresEnRaya.java -> public class TableroTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\observer\GestorEventosTresEnRaya.java -> public class GestorEventosTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\observer\ObservadorConsolaTresEnRaya.java -> public class ObservadorConsolaTresEnRaya
+src\com\motorjuegos\minijuegos\tresenraya\observer\ObservadorTresEnRaya.java -> public interface ObservadorTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\state\EstadoEnCurso.java -> public class EstadoEnCurso implements EstadoTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\state\EstadoEsperando.java -> public class EstadoEsperando implements EstadoTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\state\EstadoFinalizado.java -> public class EstadoFinalizado implements EstadoTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\state\EstadoTresEnRaya.java -> public interface EstadoTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\strategy\EstrategiaPuntuacionTresEnRaya.java -> public interface EstrategiaPuntuacionTresEnRaya {
+src\com\motorjuegos\minijuegos\tresenraya\strategy\PuntuacionCasual.java -> public class PuntuacionCasual
+src\com\motorjuegos\minijuegos\tresenraya\strategy\PuntuacionCompetitiva.java -> public class PuntuacionCompetitiva
+src\com\motorjuegos\observer\EventoPartida.java -> public class EventoPartida {
+src\com\motorjuegos\observer\EventoPartida.java -> public enum Tipo {
+src\com\motorjuegos\observer\GestorObservadoresPartida.java -> public class GestorObservadoresPartida {
+src\com\motorjuegos\observer\ObservadorPartida.java -> public interface ObservadorPartida {
+src\com\motorjuegos\partida\EstadoCancelada.java -> public class EstadoCancelada extends EstadoPartidaBase {
+src\com\motorjuegos\partida\EstadoEsperando.java -> public class EstadoEsperando extends EstadoPartidaBase {
+src\com\motorjuegos\partida\EstadoFinalizada.java -> public class EstadoFinalizada extends EstadoPartidaBase {
+src\com\motorjuegos\partida\EstadoIniciada.java -> public class EstadoIniciada extends EstadoPartidaBase {
+src\com\motorjuegos\partida\EstadoPartida.java -> public enum EstadoPartida {
+src\com\motorjuegos\partida\EstadoPartidaBase.java -> public abstract class EstadoPartidaBase
+src\com\motorjuegos\partida\EstadoPartidaState.java -> public interface EstadoPartidaState {
+src\com\motorjuegos\partida\EstadoPausada.java -> public class EstadoPausada extends EstadoPartidaBase {
+src\com\motorjuegos\partida\FabricaEstadosPartida.java -> public class FabricaEstadosPartida {
+src\com\motorjuegos\partida\Partida.java -> public class Partida {
+src\com\motorjuegos\partida\PartidaBuilder.java -> public class PartidaBuilder {
+src\com\motorjuegos\partida\ReglaCasual.java -> public class ReglaCasual extends ReglaJuego {
+src\com\motorjuegos\partida\ReglaCompetitiva.java -> public class ReglaCompetitiva extends ReglaJuego {
+src\com\motorjuegos\partida\ReglaJuego.java -> public class ReglaJuego {
+src\com\motorjuegos\partida\Resultado.java -> public class Resultado {
+src\com\motorjuegos\persistencia\ArticuloDAO.java -> public class ArticuloDAO {
+src\com\motorjuegos\persistencia\AutenticacionDAO.java -> public class AutenticacionDAO {
+src\com\motorjuegos\persistencia\BilleteraDAO.java -> public class BilleteraDAO {
+src\com\motorjuegos\persistencia\ComunidadDAO.java -> public class ComunidadDAO {
+src\com\motorjuegos\persistencia\ConexionBD.java -> public class ConexionBD {
+src\com\motorjuegos\persistencia\InventarioDAO.java -> public class InventarioDAO {
+src\com\motorjuegos\persistencia\InventarioDAO.java -> public record EntradaInventario(
+src\com\motorjuegos\persistencia\JugadorDAO.java -> public class JugadorDAO {
+src\com\motorjuegos\persistencia\MensajeComunidadDAO.java -> public class MensajeComunidadDAO {
+src\com\motorjuegos\persistencia\MensajeDAO.java -> public class MensajeDAO {
+src\com\motorjuegos\persistencia\MovimientoEconomicoDAO.java -> public class MovimientoEconomicoDAO {
+src\com\motorjuegos\persistencia\PartidaDAO.java -> public class PartidaDAO {
+src\com\motorjuegos\persistencia\PruebaPersistencia.java -> public class PruebaPersistencia {
+src\com\motorjuegos\persistencia\RecompensaDAO.java -> public class RecompensaDAO {
+src\com\motorjuegos\persistencia\RecompensaDAO.java -> public record RecompensaGuardada(
+src\com\motorjuegos\proxy\AccesoPartida.java -> public interface AccesoPartida {
+src\com\motorjuegos\proxy\PartidaReal.java -> public class PartidaReal implements AccesoPartida {
+src\com\motorjuegos\proxy\ProxyPartida.java -> public class ProxyPartida implements AccesoPartida {
+src\com\motorjuegos\ranking\EntradaRanking.java -> public class EntradaRanking {
+src\com\motorjuegos\ranking\Ranking.java -> public class Ranking {
+src\com\motorjuegos\recompensa\CreadorRecompensa.java -> public abstract class CreadorRecompensa {
+src\com\motorjuegos\recompensa\CreadorRecompensaExperiencia.java -> public class CreadorRecompensaExperiencia extends CreadorRecompensa {
+src\com\motorjuegos\recompensa\CreadorRecompensaItem.java -> public class CreadorRecompensaItem extends CreadorRecompensa {
+src\com\motorjuegos\recompensa\CreadorRecompensaMonedas.java -> public class CreadorRecompensaMonedas extends CreadorRecompensa {
+src\com\motorjuegos\recompensa\Recompensa.java -> public class Recompensa {
+src\com\motorjuegos\recompensa\RecompensaBonoEspecial.java -> public class RecompensaBonoEspecial
+src\com\motorjuegos\recompensa\RecompensaBonoExperiencia.java -> public class RecompensaBonoExperiencia
+src\com\motorjuegos\recompensa\RecompensaCasual.java -> public class RecompensaCasual extends Recompensa {
+src\com\motorjuegos\recompensa\RecompensaCompetitiva.java -> public class RecompensaCompetitiva extends Recompensa {
+src\com\motorjuegos\recompensa\RecompensaDecorator.java -> public abstract class RecompensaDecorator {
+src\com\motorjuegos\recompensa\RecompensaExperiencia.java -> public class RecompensaExperiencia extends Recompensa {
+src\com\motorjuegos\recompensa\RecompensaItem.java -> public class RecompensaItem extends Recompensa {
+src\com\motorjuegos\recompensa\RecompensaMonedas.java -> public class RecompensaMonedas extends Recompensa {
+src\com\motorjuegos\recompensa\TipoRecompensa.java -> public enum TipoRecompensa {
+src\com\motorjuegos\ui\AccesoWindow.java -> public class AccesoWindow extends JFrame {
+src\com\motorjuegos\ui\App.java -> public class App {
+src\com\motorjuegos\ui\MainWindow.java -> public class MainWindow extends JFrame {
+src\com\motorjuegos\ui\panels\ComunidadesPanel.java -> public class ComunidadesPanel extends JPanel {
+src\com\motorjuegos\ui\panels\InicioJugadorPanel.java -> public class InicioJugadorPanel extends JPanel {
+src\com\motorjuegos\ui\panels\JugadoresPanel.java -> public class JugadoresPanel extends JPanel {
+src\com\motorjuegos\ui\panels\MensajesPanel.java -> public class MensajesPanel extends JPanel {
+src\com\motorjuegos\ui\panels\MiPerfilPanel.java -> public class MiPerfilPanel extends JPanel {
+src\com\motorjuegos\ui\panels\PanelAdministracionArticulos.java -> public class PanelAdministracionArticulos extends JPanel {
+src\com\motorjuegos\ui\panels\PanelEconomia.java -> public class PanelEconomia extends JPanel {
+src\com\motorjuegos\ui\panels\PanelHistorialEconomico.java -> public class PanelHistorialEconomico extends JPanel {
+src\com\motorjuegos\ui\panels\PanelMercado.java -> public class PanelMercado extends JPanel {
+src\com\motorjuegos\ui\panels\PanelTransferenciasRegalos.java -> public class PanelTransferenciasRegalos extends JPanel {
+src\com\motorjuegos\ui\panels\PanelTresEnRaya.java -> public class PanelTresEnRaya extends JPanel {
+src\com\motorjuegos\ui\panels\PartidasPanel.java -> public class PartidasPanel extends JPanel implements ObservadorPartida {
+src\com\motorjuegos\ui\panels\RankingPanel.java -> public class RankingPanel extends JPanel {
+src\com\motorjuegos\ui\panels\RecompensasPanel.java -> public class RecompensasPanel extends JPanel {

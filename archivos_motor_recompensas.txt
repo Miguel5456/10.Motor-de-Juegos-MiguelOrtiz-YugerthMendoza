@@ -1,0 +1,1238 @@
+﻿========== .\src\com\motorjuegos\MotorJuego.java ==========
+package com.motorjuegos;
+
+import com.motorjuegos.jugador.Jugador;
+import com.motorjuegos.partida.Partida;
+import com.motorjuegos.partida.ReglaJuego;
+import com.motorjuegos.ranking.Ranking;
+import com.motorjuegos.fabrica.FabricaJuego;
+import com.motorjuegos.recompensa.CreadorRecompensa;
+import com.motorjuegos.recompensa.CreadorRecompensaMonedas;
+import com.motorjuegos.recompensa.Recompensa;
+import com.motorjuegos.recompensa.CreadorRecompensaExperiencia;
+import com.motorjuegos.persistencia.ComunidadDAO;
+import com.motorjuegos.comunidad.Comunidad;
+import com.motorjuegos.partida.PartidaBuilder;
+import com.motorjuegos.economia.ProcesadorPago;
+import com.motorjuegos.chat.Mensaje;
+import com.motorjuegos.comunidad.GrupoComunidad;
+
+import com.motorjuegos.persistencia.ConexionBD;
+import com.motorjuegos.persistencia.JugadorDAO;
+import com.motorjuegos.persistencia.PartidaDAO;
+
+import java.sql.SQLException;
+
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MotorJuego {
+
+    private List<Jugador> jugadores;
+    private List<Partida> partidas;
+    private List<Comunidad> comunidades;
+    private Ranking ranking;
+
+    private JugadorDAO jugadorDAO;
+    private PartidaDAO partidaDAO;
+    private ComunidadDAO comunidadDAO;
+
+    public MotorJuego() {
+
+        this.jugadores = new ArrayList<>();
+        this.partidas = new ArrayList<>();
+        this.comunidades = new ArrayList<>();
+        this.ranking = Ranking.getInstancia();
+
+        this.jugadorDAO = new JugadorDAO();
+        this.partidaDAO = new PartidaDAO();
+        this.comunidadDAO = new ComunidadDAO();
+
+        // Inicializar la base de datos
+        ConexionBD.inicializarBD();
+
+        // Recuperar los jugadores guardados
+        cargarJugadores();
+
+        // Recuperar las partidas guardadas
+        cargarPartidas();
+
+        cargarComunidades();
+    }
+
+    private void cargarJugadores() {
+
+        try {
+
+            jugadores.addAll(jugadorDAO.obtenerTodos());
+
+            actualizarRanking();
+
+            System.out.println(
+                    "Jugadores recuperados desde SQLite: "
+                            + jugadores.size()
+            );
+
+        } catch (SQLException e) {
+
+            System.err.println(
+                    "Error al recuperar los jugadores desde SQLite:"
+            );
+
+            e.printStackTrace();
+        }
+
+    }
+
+    private void cargarPartidas() {
+
+        try {
+
+            partidas.addAll(partidaDAO.obtenerTodas());
+
+            System.out.println(
+                    "Partidas recuperadas desde SQLite: "
+                            + partidas.size()
+            );
+
+        } catch (SQLException e) {
+
+            System.err.println(
+                    "Error al recuperar las partidas desde SQLite:"
+            );
+
+            e.printStackTrace();
+        }
+    }
+
+    public void guardarPartida(Partida partida) {
+
+        try {
+
+            partidaDAO.guardar(partida);
+
+            System.out.println(
+                    "Partida guardada en SQLite: "
+                            + partida.getNombre()
+            );
+
+        } catch (SQLException e) {
+
+            System.err.println(
+                    "No se pudo guardar la partida en SQLite:"
+            );
+
+            e.printStackTrace();
+        }
+    }
+
+
+    public boolean eliminarPartida(Long partidaId) {
+
+        try {
+
+            // Eliminar primero de SQLite
+            partidaDAO.eliminar(partidaId);
+
+            // Eliminar de la lista en memoria
+            partidas.removeIf(
+                    partida -> partida.getId().equals(partidaId)
+            );
+
+            System.out.println(
+                    "Partida eliminada correctamente. ID: " + partidaId
+            );
+
+            return true;
+
+        } catch (SQLException e) {
+
+            System.err.println(
+                    "No se pudo eliminar la partida:"
+            );
+
+            e.printStackTrace();
+
+            return false;
+        }
+    }
+
+
+    public void registrarJugador(Jugador jugador) {
+
+        try {
+
+            // Guardar primero en SQLite
+            jugadorDAO.guardar(jugador);
+
+            // Incorporar al motor solamente si se guardÃ³ correctamente
+            jugadores.add(jugador);
+
+            actualizarRanking();
+
+            System.out.println(
+                    "Jugador registrado y guardado en SQLite: "
+                            + jugador.getNombreUsuario()
+            );
+
+        } catch (SQLException e) {
+
+            System.err.println(
+                    "No se pudo guardar el jugador en SQLite:"
+            );
+
+            e.printStackTrace();
+        }
+    }
+
+    public void actualizarJugador(Jugador jugador) {
+
+        try {
+
+            // Actualizar los datos del jugador en SQLite
+            jugadorDAO.guardar(jugador);
+
+            // Actualizar el jugador existente en memoria
+            for (int i = 0; i < jugadores.size(); i++) {
+
+                if (jugadores.get(i).getId().equals(jugador.getId())) {
+                    jugadores.set(i, jugador);
+                    break;
+                }
+            }
+
+            actualizarRanking();
+
+            System.out.println(
+                    "Jugador actualizado en SQLite: "
+                            + jugador.getNombreUsuario()
+            );
+
+        } catch (SQLException e) {
+
+            System.err.println(
+                    "No se pudo actualizar el jugador en SQLite:"
+            );
+
+            e.printStackTrace();
+        }
+    }
+
+
+    public boolean eliminarJugador(Long jugadorId) {
+
+        try {
+
+            // Eliminar de SQLite
+            jugadorDAO.eliminar(jugadorId);
+
+            // Eliminar de la lista de jugadores
+            jugadores.removeIf(
+                    jugador -> jugador.getId().equals(jugadorId)
+            );
+
+            // Retirar tambiÃ©n al jugador de las partidas en memoria
+            for (Partida partida : partidas) {
+                partida.getJugadores().removeIf(
+                        jugador -> jugador.getId().equals(jugadorId)
+                );
+            }
+
+            // Actualizar ranking
+            actualizarRanking();
+
+            System.out.println(
+                    "Jugador eliminado correctamente. ID: " + jugadorId
+            );
+
+            return true;
+
+        } catch (SQLException e) {
+
+            System.err.println("No se pudo eliminar el jugador:");
+            e.printStackTrace();
+
+            return false;
+        }
+    }
+
+
+    public Partida crearPartida(
+            Long id,
+            String nombre,
+            int capacidadMaxima,
+            ReglaJuego reglaJuego) {
+
+        Partida partida = new Partida(
+                id,
+                nombre,
+                capacidadMaxima,
+                reglaJuego
+        );
+
+        partidas.add(partida);
+
+        guardarPartida(partida);
+
+        System.out.println(
+                "Partida creada: " + nombre
+        );
+
+        return partida;
+    }
+
+    public Partida crearPartida(
+            Long id,
+            String nombre,
+            int capacidadMaxima,
+            FabricaJuego fabrica) {
+
+        ReglaJuego regla = fabrica.crearRegla();
+
+        Partida partida = new Partida(
+                id,
+                nombre,
+                capacidadMaxima,
+                regla
+        );
+
+        partidas.add(partida);
+
+        // Guardar la partida en SQLite
+        guardarPartida(partida);
+
+        System.out.println(
+                "Partida creada: " + nombre
+        );
+
+        return partida;
+    }
+
+    public Partida crearPartidaConBuilder(
+            Long id,
+            String nombre,
+            int capacidadMaxima,
+            ReglaJuego reglaJuego) {
+
+        Partida partida =
+                new PartidaBuilder()
+                        .setId(id)
+                        .setNombre(nombre)
+                        .setCapacidadMaxima(capacidadMaxima)
+                        .setReglaJuego(reglaJuego)
+                        .build();
+
+        partidas.add(partida);
+
+        // Guardar la partida en SQLite
+        guardarPartida(partida);
+
+        System.out.println(
+                "Partida creada con Builder: "
+                        + nombre
+        );
+
+        return partida;
+    }
+
+    // ================================
+// PROTOTYPE - CREAR COMUNIDAD
+// ================================
+
+    public Comunidad crearComunidadConPrototype(
+            Comunidad prototipo) {
+
+        Comunidad nuevaComunidad =
+                (Comunidad) prototipo.clonar();
+
+        System.out.println(
+                "Comunidad creada mediante Prototype: "
+                        + nuevaComunidad.getNombre()
+        );
+
+        return nuevaComunidad;
+    }
+
+    // =================================
+// GESTIÃ“N DE COMUNIDADES
+// =================================
+
+    public boolean registrarComunidad(Comunidad comunidad) {
+
+        // Evitar comunidades duplicadas por ID
+        for (Comunidad existente : comunidades) {
+
+            if (existente.getId().equals(comunidad.getId())) {
+
+                System.out.println(
+                        "Ya existe una comunidad con ese ID."
+                );
+
+                return false;
+            }
+        }
+
+        comunidades.add(comunidad);
+
+        System.out.println(
+                "Comunidad registrada: " + comunidad.getNombre()
+        );
+
+        return true;
+    }
+
+
+    // =================================
+// ACTUALIZAR COMUNIDAD
+// =================================
+    public boolean guardarComunidad(Comunidad comunidad) {
+
+        try {
+            comunidadDAO.guardar(comunidad);
+
+            System.out.println(
+                    "Comunidad actualizada: " + comunidad.getNombre()
+            );
+
+            return true;
+
+        } catch (SQLException e) {
+
+            System.err.println("Error al actualizar la comunidad:");
+            e.printStackTrace();
+
+            return false;
+        }
+    }
+
+
+    // =================================
+// ELIMINAR COMUNIDAD
+// =================================
+    public boolean eliminarComunidad(Long comunidadId) {
+
+        try {
+            comunidadDAO.eliminar(comunidadId);
+
+            comunidades.removeIf(
+                    comunidad -> comunidad.getId().equals(comunidadId)
+            );
+
+            System.out.println(
+                    "Comunidad eliminada: " + comunidadId
+            );
+
+            return true;
+
+        } catch (SQLException e) {
+
+            System.err.println("Error al eliminar la comunidad:");
+            e.printStackTrace();
+
+            return false;
+        }
+    }
+
+
+    public List<Comunidad> getComunidades() {
+        return comunidades;
+    }
+
+    public void ejecutarPartida(
+            Partida partida,
+            FabricaJuego fabrica) {
+
+        partida.iniciar();
+
+        // Guardar el estado iniciado
+        guardarPartida(partida);
+
+        Jugador ganador = partida.simularGanador();
+
+        if (ganador != null) {
+            partida.finalizar(ganador);
+
+            entregarRecompensaGanador(ganador, fabrica);
+
+            actualizarRanking();
+
+            // Guardar el estado final y el resultado
+            guardarPartida(partida);
+        }
+    }
+
+    public void mostrarComunidad(
+            GrupoComunidad comunidad) {
+
+        comunidad.mostrar();
+    }
+
+    public void ejecutarPartida(Partida partida) {
+
+        partida.iniciar();
+
+        // Guardar el estado iniciado
+        guardarPartida(partida);
+
+        Jugador ganador = partida.simularGanador();
+
+        if (ganador != null) {
+            partida.finalizar(ganador);
+
+            entregarRecompensaGanador(ganador);
+
+            actualizarRanking();
+
+            // Guardar el estado final y el resultado
+            guardarPartida(partida);
+        }
+    }
+
+    public void simularPartidas(int cantidad, ReglaJuego reglaJuego) {
+
+        for (int i = 1; i <= cantidad; i++) {
+
+            Partida partida = crearPartida(
+                    (long) i,
+                    "Partida #" + i,
+                    4,
+                    reglaJuego
+            );
+
+            for (Jugador jugador : jugadores) {
+                partida.agregarJugador(jugador);
+            }
+
+            ejecutarPartida(partida);
+        }
+    }
+
+    public void entregarRecompensaGanador(Jugador ganador) {
+
+        CreadorRecompensa creadorMonedas =
+                new CreadorRecompensaMonedas();
+
+        Recompensa monedas =
+                creadorMonedas.crearRecompensa(50);
+
+        ganador.recibirRecompensa(monedas);
+        monedas.entregar();
+
+        CreadorRecompensa creadorExperiencia =
+                new CreadorRecompensaExperiencia();
+
+        Recompensa experiencia =
+                creadorExperiencia.crearRecompensa(20);
+
+        ganador.recibirRecompensa(experiencia);
+        experiencia.entregar();
+    }
+
+    public void entregarRecompensaGanador(
+            Jugador ganador,
+            FabricaJuego fabrica) {
+
+        Recompensa recompensa =
+                fabrica.crearRecompensa(50);
+
+        ganador.recibirRecompensa(recompensa);
+
+        recompensa.entregar();
+    }
+
+    public void realizarCompra(
+            Jugador jugador,
+            int monedas,
+            double monto,
+            ProcesadorPago procesadorPago) {
+
+        System.out.println(
+                "\nProcesando compra de "
+                        + monedas
+                        + " monedas para "
+                        + jugador.getNombreUsuario()
+        );
+
+        procesadorPago.procesarPago(
+                jugador.getNombreUsuario(),
+                monto
+        );
+
+        System.out.println(
+                "Compra completada correctamente."
+        );
+    }
+
+    // =================================
+// CARGAR COMUNIDADES DESDE SQLITE
+// =================================
+    private void cargarComunidades() {
+
+        try {
+            comunidades = comunidadDAO.obtenerTodas();
+
+            System.out.println(
+                    "Comunidades cargadas desde SQLite: "
+                            + comunidades.size()
+            );
+
+        } catch (SQLException e) {
+
+            System.err.println(
+                    "Error al cargar las comunidades:"
+            );
+
+            e.printStackTrace();
+        }
+    }
+
+    // ================================
+// ADAPTER - MICROTRANSACCIONES
+// ================================
+
+    public void procesarMicrotransaccion(
+            ProcesadorPago procesadorPago,
+            Jugador jugador,
+            double monto) {
+
+        procesadorPago.procesarPago(
+                jugador.getNombreUsuario(),
+                monto
+        );
+    }
+
+    public void enviarMensaje(
+            Mensaje mensaje,
+            String contenido) {
+
+        mensaje.enviar(contenido);
+    }
+
+    public void actualizarRanking() {
+        ranking.actualizar(jugadores);
+    }
+
+    public void mostrarRanking() {
+        ranking.mostrar();
+    }
+
+    public List<Jugador> getJugadores() {
+        return jugadores;
+    }
+
+    public List<Partida> getPartidas() {
+        return partidas;
+    }
+
+    public Ranking getRanking() {
+        return ranking;
+    }
+}
+
+
+========== .\src\com\motorjuegos\ui\panels\RecompensasPanel.java ==========
+
+package com.motorjuegos.ui.panels;
+
+import com.motorjuegos.recompensa.*;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class RecompensasPanel extends JPanel {
+
+    private static final Color FONDO = new Color(25, 25, 35);
+    private static final Color TARJETA = new Color(38, 38, 52);
+    private static final Color ACENTO = new Color(130, 95, 230);
+
+    private JComboBox<String> tipoRecompensa;
+    private JComboBox<String> tipoBono;
+    private JTextField campoCantidad;
+    private JTextField campoBono;
+
+    private DefaultTableModel modelo;
+    private JTable tabla;
+
+    private JLabel totalRecompensas;
+    private JLabel totalEntregadas;
+
+    private final List<RegistroRecompensa> recompensas =
+            new ArrayList<>();
+
+    public RecompensasPanel() {
+
+        setLayout(new BorderLayout(20, 20));
+        setBackground(FONDO);
+
+        setBorder(
+                BorderFactory.createEmptyBorder(25, 25, 25, 25)
+        );
+
+        construirInterfaz();
+        actualizarDatos();
+    }
+
+    // =================================
+    // CONSTRUIR INTERFAZ
+    // =================================
+
+    private void construirInterfaz() {
+
+        setLayout(new BorderLayout(0, 20));
+
+        // ENCABEZADO
+        JPanel encabezado = new JPanel(new BorderLayout());
+        encabezado.setOpaque(false);
+
+        JLabel titulo = new JLabel("GestiÃ³n de recompensas");
+        titulo.setForeground(Color.WHITE);
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 25));
+
+        JLabel subtitulo = new JLabel(
+                "Crea, administra y entrega recompensas a los jugadores."
+        );
+        subtitulo.setForeground(new Color(175, 175, 190));
+
+        JPanel textos = new JPanel(new GridLayout(2, 1, 0, 5));
+        textos.setOpaque(false);
+        textos.add(titulo);
+        textos.add(subtitulo);
+
+        encabezado.add(textos, BorderLayout.WEST);
+
+        add(encabezado, BorderLayout.NORTH);
+
+        // CONTENIDO PRINCIPAL
+        JPanel contenidoPrincipal = new JPanel(new BorderLayout(0, 8));
+        contenidoPrincipal.setOpaque(false);
+
+        // ESTADÃSTICAS
+        JPanel estadisticas = new JPanel(
+                new GridLayout(1, 2, 15, 0)
+        );
+        estadisticas.setOpaque(false);
+
+        totalRecompensas = crearEstadistica(
+                estadisticas,
+                "Recompensas creadas"
+        );
+
+        totalEntregadas = crearEstadistica(
+                estadisticas,
+                "Recompensas entregadas"
+        );
+
+        // FORMULARIO
+        JPanel formulario = crearFormulario();
+
+        JPanel zonaSuperior = new JPanel(new BorderLayout(0, 8));
+        zonaSuperior.setOpaque(false);
+
+        zonaSuperior.add(estadisticas, BorderLayout.NORTH);
+        zonaSuperior.add(formulario, BorderLayout.CENTER);
+
+        contenidoPrincipal.add(zonaSuperior, BorderLayout.NORTH);
+
+        // TABLA
+        String[] columnas = {
+                "Recompensa",
+                "Tipo",
+                "Cantidad",
+                "Beneficio",
+                "Estado"
+        };
+
+        modelo = new DefaultTableModel(columnas, 0) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+
+        tabla = new JTable(modelo);
+        tabla.setRowHeight(38);
+        tabla.setBackground(TARJETA);
+        tabla.setForeground(Color.WHITE);
+        tabla.setGridColor(new Color(65, 65, 80));
+        tabla.setSelectionBackground(ACENTO);
+        tabla.setSelectionForeground(Color.WHITE);
+
+        tabla.getTableHeader().setBackground(ACENTO);
+        tabla.getTableHeader().setForeground(Color.WHITE);
+        tabla.getTableHeader().setFont(
+                new Font("SansSerif", Font.BOLD, 12)
+        );
+
+        JScrollPane scroll = new JScrollPane(tabla);
+        scroll.getViewport().setBackground(TARJETA);
+        scroll.setBorder(
+                BorderFactory.createLineBorder(
+                        new Color(65, 65, 80)
+                )
+        );
+
+        // TÃTULO DE LA TABLA
+        JLabel tituloTabla = new JLabel("Recompensas creadas");
+        tituloTabla.setForeground(Color.WHITE);
+        tituloTabla.setFont(new Font("SansSerif", Font.BOLD, 18));
+
+        // ACCIONES
+        JPanel acciones = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 10, 10)
+        );
+        acciones.setOpaque(false);
+
+        JButton entregar = new JButton("Entregar recompensa");
+        entregar.setBackground(ACENTO);
+        entregar.setForeground(Color.WHITE);
+
+        JButton verDetalles = new JButton("Ver detalles");
+
+        entregar.addActionListener(e -> entregarRecompensa());
+        verDetalles.addActionListener(e -> verDetalles());
+
+        acciones.add(entregar);
+        acciones.add(verDetalles);
+
+        JPanel zonaTabla = new JPanel(new BorderLayout(0, 6));
+        zonaTabla.setOpaque(false);
+
+        zonaTabla.add(tituloTabla, BorderLayout.NORTH);
+        zonaTabla.add(scroll, BorderLayout.CENTER);
+        zonaTabla.add(acciones, BorderLayout.SOUTH);
+
+        contenidoPrincipal.add(zonaTabla, BorderLayout.CENTER);
+
+        add(contenidoPrincipal, BorderLayout.CENTER);
+    }
+
+
+    // =================================
+    // FORMULARIO
+    // =================================
+    private JPanel crearFormulario() {
+
+        JPanel panel = new JPanel(new GridBagLayout());
+        panel.setBackground(TARJETA);
+        panel.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(
+                                new Color(65, 65, 80)
+                        ),
+                        BorderFactory.createEmptyBorder(
+                                8, 15, 8, 15
+                        )
+                )
+        );
+
+        GridBagConstraints gbc = new GridBagConstraints();
+
+        gbc.insets = new Insets(3, 7, 3, 7);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+
+        JLabel titulo = new JLabel("Crear nueva recompensa");
+        titulo.setForeground(Color.WHITE);
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 15));
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+
+        panel.add(titulo, gbc);
+
+        gbc.gridwidth = 1;
+
+        // Tipo
+        agregarEtiqueta(panel, gbc, "Tipo de recompensa", 1, 0);
+
+        tipoRecompensa = new JComboBox<>(
+                new String[]{
+                        "Monedas",
+                        "Experiencia",
+                        "Item"
+                }
+        );
+
+        agregarCampo(panel, gbc, tipoRecompensa, 1, 1);
+
+        // Cantidad
+        agregarEtiqueta(panel, gbc, "Cantidad", 2, 0);
+
+        campoCantidad = new JTextField();
+        campoCantidad.setToolTipText(
+                "Introduce una cantidad mayor que cero"
+        );
+
+        agregarCampo(panel, gbc, campoCantidad, 2, 1);
+
+        // Beneficio
+        agregarEtiqueta(panel, gbc, "Beneficio adicional", 3, 0);
+
+        tipoBono = new JComboBox<>(
+                new String[]{
+                        "Sin beneficio",
+                        "Bono de experiencia",
+                        "Bono especial"
+                }
+        );
+
+        agregarCampo(panel, gbc, tipoBono, 3, 1);
+
+        // Valor del beneficio
+        agregarEtiqueta(panel, gbc, "Valor o descripciÃ³n del bono", 4, 0);
+
+        campoBono = new JTextField();
+        campoBono.setToolTipText(
+                "XP adicional o descripciÃ³n del beneficio especial"
+        );
+
+        agregarCampo(panel, gbc, campoBono, 4, 1);
+
+        JButton crear = new JButton("+ Crear recompensa");
+        crear.setBackground(ACENTO);
+        crear.setForeground(Color.WHITE);
+
+        crear.addActionListener(e -> crearRecompensa());
+
+        gbc.gridx = 0;
+        gbc.gridy = 5;
+        gbc.gridwidth = 2;
+
+        panel.add(crear, gbc);
+
+        return panel;
+    }
+
+    // =================================
+    // COMPONENTES DEL FORMULARIO
+    // =================================
+    private void agregarEtiqueta(
+            JPanel panel,
+            GridBagConstraints gbc,
+            String texto,
+            int fila,
+            int columna) {
+
+        JLabel etiqueta = new JLabel(texto);
+        etiqueta.setForeground(Color.WHITE);
+
+        gbc.gridx = columna;
+        gbc.gridy = fila;
+
+        panel.add(etiqueta, gbc);
+    }
+
+    private void agregarCampo(
+            JPanel panel,
+            GridBagConstraints gbc,
+            JComponent componente,
+            int fila,
+            int columna) {
+
+        gbc.gridx = columna;
+        gbc.gridy = fila;
+
+        panel.add(componente, gbc);
+    }
+
+    // =================================
+    // ESTADÃSTICAS
+    // =================================
+    private JLabel crearEstadistica(
+            JPanel panel,
+            String titulo) {
+
+        JPanel tarjeta = new JPanel(new BorderLayout(5, 10));
+        tarjeta.setBackground(TARJETA);
+
+        tarjeta.setBorder(
+                BorderFactory.createEmptyBorder(15, 18, 15, 18)
+        );
+
+        JLabel nombre = new JLabel(titulo);
+        nombre.setForeground(new Color(185, 185, 200));
+
+        JLabel valor = new JLabel("0");
+        valor.setForeground(Color.WHITE);
+        valor.setFont(new Font("SansSerif", Font.BOLD, 25));
+
+        tarjeta.add(nombre, BorderLayout.NORTH);
+        tarjeta.add(valor, BorderLayout.CENTER);
+
+        panel.add(tarjeta);
+
+        return valor;
+    }
+
+    // =================================
+    // CREAR RECOMPENSA
+    // FACTORY METHOD + DECORATOR
+    // =================================
+    private void crearRecompensa() {
+
+        try {
+
+            int cantidad = Integer.parseInt(
+                    campoCantidad.getText().trim()
+            );
+
+            if (cantidad <= 0) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "La cantidad debe ser mayor que cero."
+                );
+                return;
+            }
+
+            CreadorRecompensa creador;
+
+            String tipo = (String) tipoRecompensa.getSelectedItem();
+
+            if ("Monedas".equals(tipo)) {
+                creador = new CreadorRecompensaMonedas();
+
+            } else if ("Experiencia".equals(tipo)) {
+                creador = new CreadorRecompensaExperiencia();
+
+            } else {
+                creador = new CreadorRecompensaItem();
+            }
+
+            Recompensa recompensa = creador.crearRecompensa(cantidad);
+
+            String beneficio = "Ninguno";
+            RecompensaDecorator decorador = null;
+
+            String bono = (String) tipoBono.getSelectedItem();
+
+            if ("Bono de experiencia".equals(bono)) {
+
+                int experienciaExtra;
+
+                try {
+                    experienciaExtra = Integer.parseInt(
+                            campoBono.getText().trim()
+                    );
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Introduce una cantidad vÃ¡lida de experiencia."
+                    );
+                    return;
+                }
+
+                if (experienciaExtra <= 0) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "El bono de experiencia debe ser mayor que cero."
+                    );
+                    return;
+                }
+
+                decorador = new RecompensaBonoExperiencia(
+                        recompensa,
+                        experienciaExtra
+                );
+
+                beneficio = experienciaExtra + " XP adicionales";
+
+            } else if ("Bono especial".equals(bono)) {
+
+                String descripcion = campoBono.getText().trim();
+
+                if (descripcion.isEmpty()) {
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Escribe la descripciÃ³n del bono especial."
+                    );
+                    return;
+                }
+
+                decorador = new RecompensaBonoEspecial(
+                        recompensa,
+                        descripcion
+                );
+
+                beneficio = descripcion;
+            }
+
+            RegistroRecompensa registro = new RegistroRecompensa(
+                    recompensa,
+                    decorador,
+                    beneficio
+            );
+
+            recompensas.add(registro);
+
+            modelo.addRow(new Object[]{
+                    recompensa.getNombre(),
+                    tipo,
+                    recompensa.getCantidad(),
+                    beneficio,
+                    "Pendiente"
+            });
+
+            actualizarDatos();
+            limpiarFormulario();
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Recompensa creada correctamente."
+            );
+
+        } catch (NumberFormatException e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Introduce una cantidad numÃ©rica vÃ¡lida.",
+                    "Dato incorrecto",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    // =================================
+    // ENTREGAR RECOMPENSA
+    // =================================
+    private void entregarRecompensa() {
+
+        int fila = tabla.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Selecciona una recompensa."
+            );
+            return;
+        }
+
+        RegistroRecompensa registro = recompensas.get(fila);
+
+        if (registro.entregada) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Esta recompensa ya fue entregada."
+            );
+            return;
+        }
+
+        // Ejecutar la recompensa original o decorada
+        if (registro.decorador != null) {
+            registro.decorador.entregar();
+        } else {
+            registro.recompensa.entregar();
+        }
+
+        registro.entregada = true;
+
+        modelo.setValueAt("Entregada", fila, 4);
+
+        actualizarDatos();
+
+        JOptionPane.showMessageDialog(
+                this,
+                "Recompensa entregada correctamente.\n"
+                        + "Revisa la consola para ver el detalle."
+        );
+    }
+
+    // =================================
+    // VER DETALLES
+    // =================================
+    private void verDetalles() {
+
+        int fila = tabla.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Selecciona una recompensa."
+            );
+            return;
+        }
+
+        RegistroRecompensa registro = recompensas.get(fila);
+
+        String detalles =
+                "Nombre: " + registro.recompensa.getNombre()
+                        + "\nDescripciÃ³n: "
+                        + registro.recompensa.getDescripcion()
+                        + "\nCantidad: "
+                        + registro.recompensa.getCantidad()
+                        + "\nBeneficio: "
+                        + registro.beneficio
+                        + "\nEstado: "
+                        + (registro.entregada ? "Entregada" : "Pendiente");
+
+        JOptionPane.showMessageDialog(
+                this,
+                detalles,
+                "Detalles de recompensa",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+    }
+
+    // =================================
+    // ACTUALIZAR ESTADÃSTICAS
+    // =================================
+    private void actualizarDatos() {
+
+        int entregadas = 0;
+
+        for (RegistroRecompensa registro : recompensas) {
+            if (registro.entregada) {
+                entregadas++;
+            }
+        }
+
+        totalRecompensas.setText(
+                String.valueOf(recompensas.size())
+        );
+
+        totalEntregadas.setText(
+                String.valueOf(entregadas)
+        );
+    }
+
+    // =================================
+    // LIMPIAR FORMULARIO
+    // =================================
+    private void limpiarFormulario() {
+
+        campoCantidad.setText("");
+        campoBono.setText("");
+
+        tipoRecompensa.setSelectedIndex(0);
+        tipoBono.setSelectedIndex(0);
+    }
+
+    // =================================
+    // REGISTRO INTERNO
+    // =================================
+    private static class RegistroRecompensa {
+
+        private final Recompensa recompensa;
+        private final RecompensaDecorator decorador;
+        private final String beneficio;
+
+        private boolean entregada;
+
+        public RegistroRecompensa(
+                Recompensa recompensa,
+                RecompensaDecorator decorador,
+                String beneficio) {
+
+            this.recompensa = recompensa;
+            this.decorador = decorador;
+            this.beneficio = beneficio;
+            this.entregada = false;
+        }
+    }
+}
+
+

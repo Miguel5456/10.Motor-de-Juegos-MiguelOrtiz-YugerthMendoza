@@ -11,9 +11,72 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterAll;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class FacadeTest {
+
+    private static Path baseDatosTemporal;
+
+    @BeforeAll
+    static void prepararBaseDatosTemporal() throws Exception {
+        baseDatosTemporal = Files.createTempFile(
+                "motorjuegos-test-",
+                ".db"
+        );
+
+        System.setProperty(
+                "motorjuegos.db",
+                baseDatosTemporal.toString()
+        );
+
+        // Inicializa las tablas en la base de datos temporal.
+        new MotorJuego();
+    }
+
+    @BeforeEach
+    void limpiarBaseDatos() throws Exception {
+        try (
+                Connection conexion = DriverManager.getConnection(
+                        "jdbc:sqlite:" + baseDatosTemporal
+                );
+                Statement sentencia = conexion.createStatement()
+        ) {
+            sentencia.executeUpdate("DELETE FROM partida_jugadores");
+            sentencia.executeUpdate("DELETE FROM comunidad_jugadores");
+            sentencia.executeUpdate("DELETE FROM mensajes");
+            sentencia.executeUpdate("DELETE FROM recompensas");
+            sentencia.executeUpdate("DELETE FROM partidas");
+            sentencia.executeUpdate("DELETE FROM comunidades");
+            sentencia.executeUpdate("DELETE FROM cuentas");
+            sentencia.executeUpdate("DELETE FROM billeteras");
+            sentencia.executeUpdate("DELETE FROM jugadores");
+        }
+    }
+
+    @AfterAll
+    static void eliminarBaseDatosTemporal() throws Exception {
+        System.clearProperty("motorjuegos.db");
+
+        Files.deleteIfExists(baseDatosTemporal);
+        Files.deleteIfExists(
+                Path.of(baseDatosTemporal + "-journal")
+        );
+        Files.deleteIfExists(
+                Path.of(baseDatosTemporal + "-wal")
+        );
+        Files.deleteIfExists(
+                Path.of(baseDatosTemporal + "-shm")
+        );
+    }
 
     @Test
     void debeRegistrarJugadorMedianteLaFachada() {

@@ -7,3 +7,5 @@ public class CreadorRecompensaMonedas extends CreadorRecompensa {
         return new RecompensaMonedas(cantidad);
     }
 }
+
+
